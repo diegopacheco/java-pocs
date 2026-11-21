@@ -1,6 +1,6 @@
 # Roadway Rentals
 
-A car rental app built on Java 25 and Spring Boot 4.0.0. Spring WebFlux runs on Reactor Netty, and a single Netty server on port 8080 serves both the React + TypeScript UI and the REST API. Data lives in a SQLite file behind a HikariCP pool.
+A car rental app built on Java 25 and Spring Boot 4.2.0. Spring WebFlux runs on Reactor Netty, and a single Netty server on port 8080 serves both the React + TypeScript UI and the REST API. Data lives in a SQLite file behind a HikariCP pool.
 
 You choose pick-up and return dates and see which cars are free for those days. Each booking shows a clear price quote. Trips you book appear under My trips, where you can cancel them.
 
@@ -33,7 +33,7 @@ You choose pick-up and return dates and see which cars are free for those days. 
 ## Stack
 
 * **Java 25**: records, pattern matching and virtual threads.
-* **Spring Boot 4.0.0**: the latest Spring Boot generation, with Jackson 3 and modular auto-configuration.
+* **Spring Boot 4.2.0**: the latest Spring Boot generation, with Jackson 3 and modular auto-configuration.
 * **Spring WebFlux on Reactor Netty**: one Netty server for the UI and the API.
 * **Spring Data JDBC**: simple aggregate repositories without JPA overhead.
 * **SQLite (sqlite-jdbc 3.50.3.0)**: a zero-ops embedded database in a single file.
