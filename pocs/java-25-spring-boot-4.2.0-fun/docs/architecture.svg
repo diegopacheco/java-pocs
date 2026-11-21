@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" width="1180" height="560">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;display=swap');
+      text { font-family: 'Caveat', 'Comic Sans MS', cursive; fill: #1e1e1e; }
+      .t { font-size: 26px; font-weight: 700; }
+      .s { font-size: 19px; }
+      .box { stroke: #1e1e1e; stroke-width: 2.2; filter: url(#wobble); }
+      .arrow { stroke: #1e1e1e; stroke-width: 2.2; fill: none; filter: url(#wobble); marker-end: url(#head); }
+    </style>
+    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="1180" height="560">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="3.5" />
+    </filter>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#1e1e1e" stroke-width="1.6" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="560" fill="#fffdf8" />
+
+  <rect class="box" x="30" y="200" width="200" height="130" rx="14" fill="#ffe8d6" />
+  <text class="t" x="130" y="245" text-anchor="middle">Browser</text>
+  <text class="s" x="130" y="275" text-anchor="middle">React 19 + TypeScript</text>
+  <text class="s" x="130" y="300" text-anchor="middle">Fleet / My trips</text>
+
+  <rect class="box" x="300" y="40" width="560" height="470" rx="18" fill="#f3f0ff" stroke-dasharray="8 6" />
+  <text class="t" x="580" y="78" text-anchor="middle">Reactor Netty :8080 (one process)</text>
+
+  <rect class="box" x="330" y="110" width="230" height="90" rx="12" fill="#e7f5ff" />
+  <text class="t" x="445" y="148" text-anchor="middle">Static resources</text>
+  <text class="s" x="445" y="176" text-anchor="middle">built React app</text>
+
+  <rect class="box" x="330" y="240" width="230" height="90" rx="12" fill="#fff3bf" />
+  <text class="t" x="445" y="278" text-anchor="middle">CorrelationIdFilter</text>
+  <text class="s" x="445" y="306" text-anchor="middle">X-Correlation-Id to MDC</text>
+
+  <rect class="box" x="330" y="380" width="230" height="100" rx="12" fill="#ffe3e3" />
+  <text class="t" x="445" y="420" text-anchor="middle">ApiErrors</text>
+  <text class="s" x="445" y="450" text-anchor="middle">exceptions to ProblemDetail</text>
+
+  <rect class="box" x="600" y="110" width="230" height="90" rx="12" fill="#d3f9d8" />
+  <text class="t" x="715" y="148" text-anchor="middle">Controllers</text>
+  <text class="s" x="715" y="176" text-anchor="middle">on virtual threads</text>
+
+  <rect class="box" x="600" y="240" width="230" height="90" rx="12" fill="#e6fcf5" />
+  <text class="t" x="715" y="272" text-anchor="middle">Services</text>
+  <text class="s" x="715" y="298" text-anchor="middle">Pricing, RentalPeriod,</text>
+  <text class="s" x="715" y="320" text-anchor="middle">booking lock</text>
+
+  <rect class="box" x="600" y="380" width="230" height="100" rx="12" fill="#edf2ff" />
+  <text class="t" x="715" y="420" text-anchor="middle">Repositories</text>
+  <text class="s" x="715" y="448" text-anchor="middle">Spring Data JDBC</text>
+  <text class="s" x="715" y="470" text-anchor="middle">+ SqliteDialect</text>
+
+  <rect class="box" x="930" y="200" width="210" height="100" rx="12" fill="#fff0f6" />
+  <text class="t" x="1035" y="240" text-anchor="middle">HikariCP</text>
+  <text class="s" x="1035" y="268" text-anchor="middle">pool of 4</text>
+
+  <rect class="box" x="930" y="380" width="210" height="100" rx="12" fill="#f1f3f5" />
+  <text class="t" x="1035" y="420" text-anchor="middle">SQLite</text>
+  <text class="s" x="1035" y="448" text-anchor="middle">data/rental.db (WAL)</text>
+
+  <path class="arrow" d="M230,230 C270,210 290,165 326,158" />
+  <text class="s" x="244" y="190">GET /</text>
+  <path class="arrow" d="M230,285 L326,285" />
+  <text class="s" x="250" y="276">/api/*</text>
+  <path class="arrow" d="M560,262 C580,240 582,200 598,180" />
+  <path class="arrow" d="M715,200 L715,236" />
+  <path class="arrow" d="M715,330 L715,376" />
+  <path class="arrow" d="M600,320 C585,350 575,380 562,400" stroke-dasharray="6 5" />
+  <path class="arrow" d="M830,430 C880,430 880,260 926,252" />
+  <path class="arrow" d="M1035,300 L1035,376" />
+</svg>
