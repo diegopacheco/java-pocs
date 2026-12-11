@@ -1,5 +1,6 @@
 import { PriorityBadge } from "../../../components/PriorityBadge";
-import { label, waitLabel } from "../queue";
+import { Link } from "@tanstack/react-router";
+import { label, millisLabel, waitLabel } from "../queue";
 import type { TriageDecision } from "../types";
 
 type DecisionCardProps = { readonly decision: TriageDecision | undefined; readonly pending: boolean };
@@ -40,6 +41,14 @@ export function DecisionCard({ decision, pending }: DecisionCardProps) {
           <dt>Care area</dt>
           <dd>{label(decision.careArea)}</dd>
         </div>
+        <div>
+          <dt>Drools decided in</dt>
+          <dd>{millisLabel(decision.engineMillis)}</dd>
+        </div>
+        <div>
+          <dt>Rules fired</dt>
+          <dd>{decision.firedRules.length}</dd>
+        </div>
       </dl>
       {decision.alerts.length > 0 && (
         <div className="alerts">
@@ -56,10 +65,14 @@ export function DecisionCard({ decision, pending }: DecisionCardProps) {
           <li key={r}>{r}</li>
         ))}
       </ul>
-      <h3>Rules fired, in order ({decision.firedRules.length})</h3>
+      <h3>Rules fired, in order (click to see the code)</h3>
       <ol className="fired">
         {decision.firedRules.map((r) => (
-          <li key={r}>{r}</li>
+          <li key={r}>
+            <Link to="/rules" search={{ rule: r }}>
+              {r}
+            </Link>
+          </li>
         ))}
       </ol>
     </aside>

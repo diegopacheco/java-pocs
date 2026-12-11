@@ -13,6 +13,10 @@ export function label(value: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+export function millisLabel(ms: number): string {
+  return `${ms.toFixed(2)} ms`;
+}
+
 export function waitLabel(minutes: number): string {
   if (minutes === 0) return "Now";
   if (minutes < 60) return `${minutes} min`;

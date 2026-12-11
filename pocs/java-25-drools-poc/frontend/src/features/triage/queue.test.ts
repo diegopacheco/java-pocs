@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { label, toQueue, waitLabel } from "./queue";
+import { label, millisLabel, toQueue, waitLabel } from "./queue";
 import type { Priority, TriageDecision } from "./types";
 
 function decision(id: string, priority: Priority, createdAt: string): TriageDecision {
@@ -15,6 +15,7 @@ function decision(id: string, priority: Priority, createdAt: string): TriageDeci
     reasons: [],
     alerts: [],
     firedRules: [],
+    engineMillis: 1.5,
     createdAt,
   };
 }
@@ -54,5 +55,10 @@ describe("labels", () => {
     expect(waitLabel(0)).toBe("Now");
     expect(waitLabel(10)).toBe("10 min");
     expect(waitLabel(240)).toBe("4 h");
+  });
+
+  test("drools time shows two decimals so sub millisecond runs are not shown as 0", () => {
+    expect(millisLabel(0.4219)).toBe("0.42 ms");
+    expect(millisLabel(12)).toBe("12.00 ms");
   });
 });

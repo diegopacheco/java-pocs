@@ -47,6 +47,7 @@ export type TriageDecision = {
   readonly reasons: readonly string[];
   readonly alerts: readonly Alert[];
   readonly firedRules: readonly string[];
+  readonly engineMillis: number;
   readonly createdAt: string;
 };
 

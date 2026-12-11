@@ -160,4 +160,19 @@ class DroolsTriageEngineTest {
         assertThat(rules).allSatisfy(r -> assertThat(r.description()).isNotBlank().doesNotStartWith("\""));
         assertThat(rules.getFirst().stage()).isEqualTo("triage");
     }
+
+    @Test
+    void everyRuleInTheKieBaseShowsItsOwnSourceFromTheDrlFile() {
+        assertThat(engine.rules()).allSatisfy(r -> {
+            assertThat(r.source()).startsWith("rule \"" + r.name() + "\"").endsWith("end");
+            assertThat(r.file()).isEqualTo("rules/" + r.stage() + ".drl");
+            assertThat(r.startLine()).isPositive();
+        });
+    }
+
+    @Test
+    void decisionReportsHowLongDroolsTook() {
+        Decision d = engine.evaluate(stable(30, Complaint.MINOR_INJURY));
+        assertThat(d.engineMillis()).isPositive().isLessThan(5_000);
+    }
 }

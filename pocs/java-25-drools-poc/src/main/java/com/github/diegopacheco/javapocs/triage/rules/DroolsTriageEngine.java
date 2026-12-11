@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class DroolsTriageEngine implements TriageEngine {
@@ -24,13 +25,16 @@ public class DroolsTriageEngine implements TriageEngine {
     private static final String GLOBAL = "assessment";
 
     private final KieBase kieBase;
+    private final Map<String, RuleSource> sources;
 
     public DroolsTriageEngine() {
         this.kieBase = build();
+        this.sources = RuleSources.load(RULE_FILES);
     }
 
     @Override
     public Decision evaluate(Patient patient) {
+        long start = System.nanoTime();
         Assessment assessment = new Assessment();
         List<String> fired = new ArrayList<>();
         KieSession session = kieBase.newKieSession();
@@ -49,22 +53,28 @@ public class DroolsTriageEngine implements TriageEngine {
         } finally {
             session.dispose();
         }
+        double engineMillis = (System.nanoTime() - start) / 1_000_000.0;
         return new Decision(assessment.getPriority(), assessment.careArea(), assessment.reasons(),
-                assessment.alerts(), List.copyOf(fired));
+                assessment.alerts(), List.copyOf(fired), engineMillis);
     }
 
     @Override
     public List<RuleInfo> rules() {
         return kieBase.getKiePackages().stream()
                 .flatMap(pkg -> pkg.getRules().stream())
-                .map(DroolsTriageEngine::toInfo)
+                .map(this::toInfo)
                 .sorted(Comparator.comparing(RuleInfo::stage).reversed().thenComparing(RuleInfo::name))
                 .toList();
     }
 
-    private static RuleInfo toInfo(Rule rule) {
+    private RuleInfo toInfo(Rule rule) {
         Object description = rule.getMetaData().get(Description.class.getName());
-        return new RuleInfo(rule.getName(), rule.getPackageName(), description == null ? "" : description.toString());
+        RuleSource source = sources.get(rule.getName());
+        if (source == null) {
+            throw new RulesCompilationException("no source found for rule " + rule.getName());
+        }
+        return new RuleInfo(rule.getName(), rule.getPackageName(), description == null ? "" : description.toString(),
+                source.file(), source.startLine(), source.text());
     }
 
     private static KieBase build() {

@@ -16,7 +16,9 @@ const columns = helper.columns([
 ]);
 const NO_RULES: RuleInfo[] = [];
 
-export function RulesTable() {
+type RulesTableProps = { readonly selected: string | undefined; readonly onSelect: (name: string) => void };
+
+export function RulesTable({ selected, onSelect }: RulesTableProps) {
   const { data, isPending, error } = useRules();
   const rows = useMemo(() => (data ? [...data] : NO_RULES), [data]);
   const table = useTable({ features, columns, data: rows });
@@ -48,7 +50,16 @@ export function RulesTable() {
               </tr>
             )}
             {table.getRowModel().rows.map((row) => (
-              <tr key={row.id}>
+              <tr
+                key={row.id}
+                className={row.original.name === selected ? "clickable selected" : "clickable"}
+                tabIndex={0}
+                aria-selected={row.original.name === selected}
+                onClick={() => onSelect(row.original.name)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") onSelect(row.original.name);
+                }}
+              >
                 {row.getAllCells().map((cell) => (
                   <td key={cell.id}>
                     <table.FlexRender cell={cell} />

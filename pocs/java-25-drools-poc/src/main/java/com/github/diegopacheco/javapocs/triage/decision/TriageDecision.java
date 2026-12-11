@@ -20,5 +20,6 @@ public record TriageDecision(
         List<String> reasons,
         List<Alert> alerts,
         List<String> firedRules,
+        double engineMillis,
         Instant createdAt) {
 }

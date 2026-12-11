@@ -9,7 +9,7 @@ A Java 25 service plus a React UI that decides how urgent an emergency room pati
 3. `DroolsTriageEngine` opens a fresh `KieSession` from a `KieBase` compiled once at startup.
 4. Stage 1, `triage.drl`: 17 rules match the `Patient` fact and call `assessment.escalate(priority, reason)`. The priority only moves up, never down, and every reason is kept.
 5. Stage 2, `routing.drl`: the `Assessment` is inserted as a fact and 5 routing rules pick exactly one care area.
-6. An `AgendaEventListener` records each fired rule name in order.
+6. An `AgendaEventListener` records each fired rule name in order, and `System.nanoTime` measures the whole Drools run (new session, both stages, dispose) in milliseconds.
 7. `TriageService` stamps the decision with an injected `Clock` and `IdGenerator` and saves it to Postgres.
 8. The UI shows the decision, the waiting queue (most urgent first, then by arrival) and the rule catalog read from the `KieBase`.
 
@@ -24,6 +24,8 @@ A Java 25 service plus a React UI that decides how urgent an emergency room pati
 * Clinical alerts (cardiac pathway, stroke protocol, sepsis screen, isolation) start the right protocol early.
 * Care area routing as a second rule stage, so children, adults and immediate patients go to the right place.
 * Fired rules in order on every decision, so the result can be checked rule by rule.
+* Click any rule (in the catalog or in a decision's fired list) to see its DRL source with real file line numbers and syntax colors, so the clinician reads the exact rule that fired.
+* Drools time in ms on every decision and in the queue, so rule performance is visible per patient.
 * Waiting queue with counts per priority, so the nurse sees who is next.
 * Rule catalog built from the `@description` metadata in the DRL files, so the documentation cannot drift from the rules.
 * One click patient presets on the form to fill typical cases quickly.
@@ -45,7 +47,7 @@ A Java 25 service plus a React UI that decides how urgent an emergency room pati
 | POST | `/api/triage` | Runs the rules for one patient and saves the decision |
 | GET | `/api/triage` | Latest decisions (limit set by `triage.history-limit`, 50 by default) |
 | GET | `/api/triage/stats` | Count of decisions per priority |
-| GET | `/api/rules` | Every rule in the KieBase with its stage and description |
+| GET | `/api/rules` | Every rule in the KieBase with its stage, description, file, start line and DRL source |
 
 Request for `POST /api/triage`:
 
@@ -67,6 +69,7 @@ Response:
   "reasons": ["Chest pain at age 62 needs an ECG within 10 minutes", "Moderate pain 7/10", "Complaint CHEST_PAIN needs a doctor review"],
   "alerts": ["CARDIAC_PATHWAY"],
   "firedRules": ["Cardiac chest pain", "Moderate pain", "Standard assessment", "Route to majors"],
+  "engineMillis": 0.86,
   "createdAt": "2026-12-11T04:19:46.516356Z"
 }
 ```
@@ -84,6 +87,9 @@ Values: `complaint` is one of `CHEST_PAIN, BREATHING, STROKE_SYMPTOMS, FEVER, TR
 * `KieBase` is shared and thread safe. Each request gets its own `KieSession`, disposed in `finally`.
 * `TriageEngine` and `DecisionStore` are interfaces, so `TriageServiceTest` runs with a fake store, a fixed clock and a fixed id.
 * Rule descriptions come from DRL `@description` metadata. Drools 10 stores it under the key `org.kie.api.definition.type.Description`.
+* `RuleSources` reads each DRL file from the classpath and cuts it from the `rule "Name"` line to its `end` line, keeping the real start line. A rule without `end`, or a KieBase rule without source, stops the app at startup.
+* The UI highlighter (`frontend/src/features/rules/highlight.ts`) is a small hand written tokenizer for DRL keywords, annotations, strings, numbers, `$` variables, types and operators. No highlighting library.
+* `engineMillis` is wall time around the Drools work only, not HTTP or database time. The first call after startup is slower (about 30 ms) because the JVM is cold. Warm calls take about 1 to 3 ms.
 * Logs go through `AppLogger` as JSON (logstash format) with service, correlation id and request path. `CorrelationIdFilter` reads or creates `X-Correlation-Id`, and the UI sends one per browser session.
 
 ## How to run
@@ -99,7 +105,7 @@ Needs Java 25 or newer, Maven, Bun, Podman and podman-compose.
 ./scripts/stop-all.sh
 ```
 
-Tests: 21 backend tests (18 rule tests on the real Drools engine, 3 service tests) and 10 frontend tests (queue order and payload parsing).
+Tests: 26 backend tests (20 rule tests on the real Drools engine, 3 rule source tests, 3 service tests) and 17 frontend tests (queue order, labels, payload parsing and the DRL highlighter).
 
 ## Printscreens
 
@@ -113,7 +119,7 @@ The form opens with the four preset buttons and no decision yet.
 
 ![Red decision](printscreens/02-triage-decision-red.png)
 
-A 71 year old with oxygen at 86%, breathing at 32 per minute and fever. Seven rules fire. Critical hypoxia and respiratory distress make it RED with no wait, the sepsis screen and isolation alerts start, and the routing rule sends the patient to resuscitation.
+A 71 year old with oxygen at 86%, breathing at 32 per minute and fever. Drools decided in under 3 ms. Seven rules fire, and each one links to its code. Critical hypoxia and respiratory distress make it RED with no wait, the sepsis screen and isolation alerts start, and the routing rule sends the patient to resuscitation.
 
 ### Very urgent decision
 
@@ -125,13 +131,19 @@ Chest pain at 62 starts the cardiac pathway. The priority is ORANGE (10 minutes)
 
 ![Waiting queue](printscreens/04-waiting-queue.png)
 
-The top row counts decisions per priority. The table is sorted most urgent first, then by arrival time. The child with fever goes to pediatrics, and the sprained ankle goes to fast track with a 4 hour wait.
+The top row counts decisions per priority. The table is sorted most urgent first, then by arrival time. The Drools time column shows the ms each decision took, with the cold first call at about 34 ms. The child with fever goes to pediatrics, and the sprained ankle goes to fast track with a 4 hour wait.
 
 ### Rule catalog
 
 ![Rule catalog](printscreens/05-rule-catalog.png)
 
 The 22 rules read live from the `KieBase`: 17 in `triage.drl` and 5 in `routing.drl`, each with the `@description` from the DRL file.
+
+### Rule source
+
+![Rule source](printscreens/06-rule-source.png)
+
+Clicking "Sepsis screen" in the fired rules list opens the catalog with that rule selected. The panel shows `rules/triage.drl` lines 71 to 78 with line numbers and syntax colors: keywords, the `@description` annotation, strings, numbers, the `$p` variable and types.
 
 ## Scripts
 

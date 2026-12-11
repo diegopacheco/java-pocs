@@ -22,10 +22,11 @@ public record TriageResponse(
         List<String> reasons,
         List<Alert> alerts,
         List<String> firedRules,
+        double engineMillis,
         Instant createdAt) {
 
     public static TriageResponse from(TriageDecision d) {
         return new TriageResponse(d.id(), d.patientName(), d.age(), d.complaint(), d.priority(), d.priority().label(),
-                d.maxWaitMinutes(), d.careArea(), d.reasons(), d.alerts(), d.firedRules(), d.createdAt());
+                d.maxWaitMinutes(), d.careArea(), d.reasons(), d.alerts(), d.firedRules(), d.engineMillis(), d.createdAt());
     }
 }

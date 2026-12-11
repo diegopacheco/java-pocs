@@ -7,7 +7,8 @@ public record Decision(
         CareArea careArea,
         List<String> reasons,
         List<Alert> alerts,
-        List<String> firedRules) {
+        List<String> firedRules,
+        double engineMillis) {
 
     public int maxWaitMinutes() {
         return priority.maxWaitMinutes();

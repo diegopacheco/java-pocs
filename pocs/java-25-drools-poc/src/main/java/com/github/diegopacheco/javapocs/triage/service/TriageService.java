@@ -40,9 +40,9 @@ public class TriageService {
         Decision decision = engine.evaluate(patient);
         TriageDecision saved = store.insert(new TriageDecision(ids.generateId(), patient.name(), patient.age(),
                 patient.complaint(), decision.priority(), decision.maxWaitMinutes(), decision.careArea(),
-                decision.reasons(), decision.alerts(), decision.firedRules(), clock.instant()));
+                decision.reasons(), decision.alerts(), decision.firedRules(), decision.engineMillis(), clock.instant()));
         log.info("patient triaged", Map.of("decisionId", saved.id(), "priority", saved.priority(),
-                "careArea", saved.careArea(), "firedRules", saved.firedRules().size()));
+                "careArea", saved.careArea(), "firedRules", saved.firedRules().size(), "engineMillis", saved.engineMillis()));
         return saved;
     }
 

@@ -15,6 +15,7 @@ export function parseDecision(raw: unknown): TriageDecision {
     reasons: strings(o, "reasons"),
     alerts: array(o.alerts, "alerts").map((a) => oneOf(ALERTS, a, "alert")),
     firedRules: strings(o, "firedRules"),
+    engineMillis: number(o, "engineMillis"),
     createdAt: string(o, "createdAt"),
   };
 }

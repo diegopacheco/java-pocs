@@ -3,7 +3,7 @@ import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-tab
 import { PriorityBadge } from "../../../components/PriorityBadge";
 import { SkeletonRows } from "../../../components/Skeleton";
 import { useHistory } from "../hooks";
-import { label, toQueue, waitLabel } from "../queue";
+import { label, millisLabel, toQueue, waitLabel } from "../queue";
 import type { TriageDecision } from "../types";
 
 const features = tableFeatures({});
@@ -22,6 +22,7 @@ const columns = helper.columns([
     header: "Alerts",
     cell: (info) => info.getValue().map((a) => <span key={a} className="alert-chip">{label(a)}</span>),
   }),
+  helper.accessor("engineMillis", { header: "Drools time", cell: (info) => millisLabel(info.getValue()) }),
   helper.accessor("createdAt", {
     header: "Arrived",
     cell: (info) => new Date(info.getValue()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),

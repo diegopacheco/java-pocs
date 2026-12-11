@@ -14,6 +14,7 @@ const valid = {
   reasons: ["Chest pain at age 62 needs an ECG within 10 minutes"],
   alerts: ["CARDIAC_PATHWAY"],
   firedRules: ["Cardiac chest pain", "Route to majors"],
+  engineMillis: 0.84,
   createdAt: "2026-12-10T10:00:00Z",
 };
 
@@ -28,6 +29,11 @@ describe("decision parser", () => {
 
   test("rejects an unknown alert instead of dropping it silently", () => {
     expect(() => parseDecision({ ...valid, alerts: ["FIRE"] })).toThrow(ApiError);
+  });
+
+  test("rejects a decision without the drools time", () => {
+    const { engineMillis: _, ...missing } = valid;
+    expect(() => parseDecision(missing)).toThrow(ApiError);
   });
 
   test("rejects a missing field", () => {

@@ -9,7 +9,10 @@ create table if not exists triage_decisions (
     reasons text[] not null,
     alerts text[] not null,
     fired_rules text[] not null,
+    engine_millis double precision not null default 0,
     created_at timestamptz not null
 );
+
+alter table triage_decisions add column if not exists engine_millis double precision not null default 0;
 
 create index if not exists idx_triage_decisions_created_at on triage_decisions (created_at desc);
