@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470">
+  <defs>
+    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="470"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+    <marker id="head" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#2b2b2b" stroke-width="2"/></marker>
+    <style>
+      .t { font-family: Caveat, "Comic Sans MS", cursive; font-size: 24px; font-weight: 700; text-anchor: middle; fill: #1f1f1f; }
+      .s { font-family: Caveat, "Comic Sans MS", cursive; font-size: 18px; text-anchor: middle; fill: #444; }
+      .l { font-family: Caveat, "Comic Sans MS", cursive; font-size: 18px; text-anchor: middle; fill: #555; }
+    </style>
+  </defs>
+  <rect width="1200" height="470" fill="#fffdf8"/>
+  <g filter="url(#wobble)">
+    <rect x="20" y="60" width="230" height="100" rx="14" fill="#dbeafe" stroke="#2b2b2b" stroke-width="2.2"/>
+  </g>
+  <text x="135" y="106" class="t">React UI</text>
+  <text x="135" y="132" class="s">TanStack Query + Router</text>
+  <g filter="url(#wobble)">
+    <rect x="330" y="60" width="220" height="100" rx="14" fill="#e0f2fe" stroke="#2b2b2b" stroke-width="2.2"/>
+  </g>
+  <text x="440" y="106" class="t">Vite dev server</text>
+  <text x="440" y="132" class="s">proxies /api</text>
+  <g filter="url(#wobble)">
+    <rect x="630" y="60" width="240" height="100" rx="14" fill="#fef9c3" stroke="#2b2b2b" stroke-width="2.2"/>
+  </g>
+  <text x="750" y="106" class="t">TriageController</text>
+  <text x="750" y="132" class="s">validates JSON</text>
+  <g filter="url(#wobble)">
+    <rect x="950" y="60" width="230" height="100" rx="14" fill="#fde68a" stroke="#2b2b2b" stroke-width="2.2"/>
+  </g>
+  <text x="1065" y="106" class="t">TriageService</text>
+  <text x="1065" y="132" class="s">clock, ids, history</text>
+  <g filter="url(#wobble)">
+    <rect x="910" y="290" width="270" height="110" rx="14" fill="#fecaca" stroke="#2b2b2b" stroke-width="2.2"/>
+  </g>
+  <text x="1045" y="341" class="t">DroolsTriageEngine</text>
+  <text x="1045" y="367" class="s">triage.drl then routing.drl</text>
+  <g filter="url(#wobble)">
+    <rect x="600" y="290" width="240" height="110" rx="14" fill="#dcfce7" stroke="#2b2b2b" stroke-width="2.2"/>
+  </g>
+  <text x="720" y="341" class="t">JdbcDecisionStore</text>
+  <text x="720" y="367" class="s">Spring Data JDBC</text>
+  <g filter="url(#wobble)">
+    <rect x="330" y="290" width="200" height="110" rx="14" fill="#e9d5ff" stroke="#2b2b2b" stroke-width="2.2"/>
+  </g>
+  <text x="430" y="341" class="t">Postgres</text>
+  <text x="430" y="367" class="s">triage_decisions</text>
+  <path d="M250,110 L326,110" stroke="#2b2b2b" stroke-width="2.2" fill="none" marker-end="url(#head)" filter="url(#wobble)"/>
+  <text x="288" y="98" class="l">HTTP</text>
+  <path d="M550,110 L626,110" stroke="#2b2b2b" stroke-width="2.2" fill="none" marker-end="url(#head)" filter="url(#wobble)"/>
+  <text x="588" y="98" class="l">/api</text>
+  <path d="M870,110 L946,110" stroke="#2b2b2b" stroke-width="2.2" fill="none" marker-end="url(#head)" filter="url(#wobble)"/>
+  <text x="908" y="98" class="l">Patient</text>
+  <path d="M1100,160 L1100,286" stroke="#2b2b2b" stroke-width="2.2" fill="none" marker-end="url(#head)" filter="url(#wobble)"/>
+  <text x="1145" y="228" class="l">evaluate</text>
+  <path d="M980,160 L760,286" stroke="#2b2b2b" stroke-width="2.2" fill="none" marker-end="url(#head)" filter="url(#wobble)"/>
+  <text x="840" y="215" class="l">insert</text>
+  <path d="M600,345 L534,345" stroke="#2b2b2b" stroke-width="2.2" fill="none" marker-end="url(#head)" filter="url(#wobble)"/>
+  <text x="567" y="333" class="l">SQL</text>
+  <text x="1045" y="440" class="l">new KieSession per request</text>
+</svg>

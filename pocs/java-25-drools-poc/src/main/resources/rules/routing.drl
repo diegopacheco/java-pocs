@@ -1,0 +1,53 @@
+package routing;
+
+import com.github.diegopacheco.javapocs.triage.patient.Patient;
+import com.github.diegopacheco.javapocs.triage.patient.Complaint;
+import com.github.diegopacheco.javapocs.triage.patient.Consciousness;
+import com.github.diegopacheco.javapocs.triage.decision.Priority;
+import com.github.diegopacheco.javapocs.triage.decision.Alert;
+import com.github.diegopacheco.javapocs.triage.decision.CareArea;
+import com.github.diegopacheco.javapocs.triage.rules.Assessment;
+
+rule "Route to resuscitation"
+    @description("Immediate patients go to the resuscitation bay at any age")
+when
+    $a : Assessment( priority == Priority.RED )
+then
+    $a.routeTo(CareArea.RESUSCITATION);
+end
+
+rule "Route to pediatrics"
+    @description("Children under 16 who are not immediate go to the pediatric area")
+when
+    $a : Assessment( priority != Priority.RED )
+    Patient( age < 16 )
+then
+    $a.routeTo(CareArea.PEDIATRICS);
+end
+
+rule "Route to majors"
+    @description("Adults with very urgent or urgent priority go to majors")
+when
+    $a : Assessment( priority == Priority.ORANGE || priority == Priority.YELLOW )
+    Patient( age >= 16 )
+then
+    $a.routeTo(CareArea.MAJORS);
+end
+
+rule "Route to minors"
+    @description("Adults with standard priority go to minors")
+when
+    $a : Assessment( priority == Priority.GREEN )
+    Patient( age >= 16 )
+then
+    $a.routeTo(CareArea.MINORS);
+end
+
+rule "Route to fast track"
+    @description("Adults with non urgent priority go to the nurse led fast track")
+when
+    $a : Assessment( priority == Priority.BLUE )
+    Patient( age >= 16 )
+then
+    $a.routeTo(CareArea.FAST_TRACK);
+end

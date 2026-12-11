@@ -1,0 +1,150 @@
+package triage;
+
+import com.github.diegopacheco.javapocs.triage.patient.Patient;
+import com.github.diegopacheco.javapocs.triage.patient.Complaint;
+import com.github.diegopacheco.javapocs.triage.patient.Consciousness;
+import com.github.diegopacheco.javapocs.triage.decision.Priority;
+import com.github.diegopacheco.javapocs.triage.decision.Alert;
+import com.github.diegopacheco.javapocs.triage.decision.CareArea;
+import com.github.diegopacheco.javapocs.triage.rules.Assessment;
+
+global Assessment assessment;
+
+rule "Reduced consciousness"
+    @description("Patient responds only to pain or does not respond at all")
+when
+    $p : Patient( consciousness == Consciousness.PAIN || consciousness == Consciousness.UNRESPONSIVE )
+then
+    assessment.escalate(Priority.RED, "Reduced consciousness: " + $p.consciousness());
+end
+
+rule "Critical hypoxia"
+    @description("Oxygen saturation below 90 percent")
+when
+    $p : Patient( oxygenSaturation < 90 )
+then
+    assessment.escalate(Priority.RED, "Oxygen saturation " + $p.oxygenSaturation() + "% is below 90%");
+end
+
+rule "Shock"
+    @description("Systolic blood pressure below 90 mmHg")
+when
+    $p : Patient( systolicBp < 90 )
+then
+    assessment.escalate(Priority.RED, "Systolic pressure " + $p.systolicBp() + " mmHg points to shock");
+end
+
+rule "Respiratory distress"
+    @description("Respiratory rate of 30 or more, or 8 or less, per minute")
+when
+    $p : Patient( respiratoryRate >= 30 || respiratoryRate <= 8 )
+then
+    assessment.escalate(Priority.RED, "Respiratory rate " + $p.respiratoryRate() + "/min is out of safe range");
+end
+
+rule "Abnormal heart rate"
+    @description("Heart rate of 130 or more, or below 40, beats per minute")
+when
+    $p : Patient( heartRate >= 130 || heartRate < 40 )
+then
+    assessment.escalate(Priority.ORANGE, "Heart rate " + $p.heartRate() + " bpm is out of safe range");
+end
+
+rule "Cardiac chest pain"
+    @description("Chest pain in a patient aged 30 or more starts the cardiac pathway")
+when
+    $p : Patient( complaint == Complaint.CHEST_PAIN, age >= 30 )
+then
+    assessment.escalate(Priority.ORANGE, "Chest pain at age " + $p.age() + " needs an ECG within 10 minutes");
+    assessment.alert(Alert.CARDIAC_PATHWAY);
+end
+
+rule "Stroke symptoms"
+    @description("Face, arm or speech symptoms start the stroke protocol")
+when
+    Patient( complaint == Complaint.STROKE_SYMPTOMS )
+then
+    assessment.escalate(Priority.ORANGE, "Stroke symptoms: time to treatment matters");
+    assessment.alert(Alert.STROKE_PROTOCOL);
+end
+
+rule "Sepsis screen"
+    @description("Abnormal temperature with heart rate above 90 and respiratory rate above 20")
+when
+    $p : Patient( temperature >= 38.3 || temperature < 36.0, heartRate > 90, respiratoryRate > 20 )
+then
+    assessment.escalate(Priority.ORANGE, "Temperature " + $p.temperature() + " C with fast pulse and breathing: possible sepsis");
+    assessment.alert(Alert.SEPSIS_SCREEN);
+end
+
+rule "Infant fever"
+    @description("Fever in a baby under 1 year old")
+when
+    $p : Patient( age < 1, temperature >= 38.0 )
+then
+    assessment.escalate(Priority.ORANGE, "Fever of " + $p.temperature() + " C in a baby under 1 year");
+end
+
+rule "Severe pain"
+    @description("Pain score of 8 or more")
+when
+    $p : Patient( painScore >= 8 )
+then
+    assessment.escalate(Priority.ORANGE, "Severe pain " + $p.painScore() + "/10");
+end
+
+rule "Moderate pain"
+    @description("Pain score from 5 to 7")
+when
+    $p : Patient( painScore >= 5, painScore < 8 )
+then
+    assessment.escalate(Priority.YELLOW, "Moderate pain " + $p.painScore() + "/10");
+end
+
+rule "Low oxygen"
+    @description("Oxygen saturation from 90 to 93 percent")
+when
+    $p : Patient( oxygenSaturation >= 90, oxygenSaturation < 94 )
+then
+    assessment.escalate(Priority.YELLOW, "Oxygen saturation " + $p.oxygenSaturation() + "% is low");
+end
+
+rule "Fever"
+    @description("Temperature of 38 C or more")
+when
+    $p : Patient( temperature >= 38.0 )
+then
+    assessment.escalate(Priority.YELLOW, "Fever of " + $p.temperature() + " C");
+end
+
+rule "Elderly trauma"
+    @description("Trauma in a patient aged 65 or more")
+when
+    $p : Patient( complaint == Complaint.TRAUMA, age >= 65 )
+then
+    assessment.escalate(Priority.YELLOW, "Trauma at age " + $p.age() + " has a higher risk of hidden injury");
+end
+
+rule "Respiratory isolation"
+    @description("Breathing complaint with fever goes to an isolation room")
+when
+    Patient( complaint == Complaint.BREATHING, temperature >= 38.0 )
+then
+    assessment.alert(Alert.ISOLATION);
+end
+
+rule "Standard assessment"
+    @description("Every complaint other than a minor injury needs a doctor review")
+when
+    $p : Patient( complaint != Complaint.MINOR_INJURY )
+then
+    assessment.escalate(Priority.GREEN, "Complaint " + $p.complaint() + " needs a doctor review");
+end
+
+rule "Minor injury"
+    @description("Minor injury with low pain goes to the nurse led fast track")
+when
+    Patient( complaint == Complaint.MINOR_INJURY, painScore <= 4 )
+then
+    assessment.escalate(Priority.BLUE, "Minor injury with low pain");
+end

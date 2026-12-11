@@ -1,0 +1,10 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:17
+    container_name: drools-triage-postgres
+    environment:
+      POSTGRES_DB: triage
+      POSTGRES_USER: triage
+      POSTGRES_PASSWORD: triage
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"

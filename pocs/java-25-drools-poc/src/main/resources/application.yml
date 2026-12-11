@@ -1,0 +1,23 @@
+server:
+  port: ${BACKEND_PORT:8085}
+spring:
+  application:
+    name: drools-triage
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/triage
+    username: triage
+    password: triage
+    hikari:
+      maximum-pool-size: 10
+  sql:
+    init:
+      mode: always
+logging:
+  structured:
+    format:
+      console: logstash
+triage:
+  history-limit: 50
